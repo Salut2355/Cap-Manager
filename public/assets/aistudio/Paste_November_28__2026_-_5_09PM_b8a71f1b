@@ -1,0 +1,787 @@
+CAHIER DES CHARGES COMPLET
+REFONTE DE CAP SAVOIR MANAGER
+Version : Cahier consolidé de référence
+CAP SAVOIR MANAGER
+Côte d’Ivoire
+Français
+Franc CFA (XOF)
+Mobile-firstProjet :Zone d’utilisation :Langue :Élaborer :Priorité :
+1. VISION ET OBJECTIFS DU PROJET
+1.1. Vision générale
+Faire évoluer CAP SAVOIR MANAGER vers une application de gestion éducative moderne, professionnelle, agréable à utiliser, simple à comprendre et fiable dans la gestion des données.
+L’application doit permettre de gérer efficacement les activités de CAP SAVOIR, notamment les élèves, les groupes, les présences, les finances et les prospects.
+1.2. Objectifs de la refonte
+La refonte doit rendre l’application :
+Plus professionnelle et moderne.
+Plus agréable à utiliser.
+Adaptée en priorité aux téléphones.
+Plus simple à naviguer.
+Cohérente visuellement dans tous ses espaces.
+Plus rapide et plus fluide.
+Plus claire dans la présentation des informations.
+Plus fiable dans les opérations financières.
+Plus facile à maintenir et à faire évoluer.
+1.3. Principe fondamental
+Améliorer l’application existante sans détruire ce qui fonctionne déjà.
+La refonte ne doit pas être un prétexte pour reconstruire inutilement les fonctionnalités existantes.
+Avant toute modification, chaque élément doit être classé comme :
+Fonctionnel et à conserver.
+Fonctionnel mais à améliorer.
+Incomplet.
+Défaillant.
+Absent et nécessaire.
+Aucune fonctionnalité existante ne doit être supprimée sans justification et validation.
+Aucune donnée, aucun historique et aucune règle métier ne doivent être perdus.
+2. ARCHITECTURE GÉNÉRALE ET NAVIGATION
+2.1. Les sept espaces principaux
+L’application doit s’organiser autour de sept espaces :
+Accueil
+Élèves
+Groupes
+Présences
+Finances
+Perspectives
+Paramètres
+Les reçus sont intégrés à l’espace Finances.
+Les sauvegardes et restaurations sont intégrées à Paramètres.
+Les prospects restent distincts des élèves inscrits.
+2.2. Navigation mobile
+Sur téléphone :
+Navigation compacte et facilement accessible.
+Accès rapide aux espaces les plus utilisés.
+Utilisation possible d’une barre de navigation inférieure.
+Regroupement des autres espaces dans un menu secondaire si nécessaire.
+Bouton retour clairement identifiable.
+Navigation sans menus inutilement imbriqués.
+La navigation doit permettre d’accéder aux sept espaces sans encombrer l’écran.
+2.3. Ordinateur de navigation
+Sur ordinateur :
+Barre latérale de navigation.
+Possibilité de réduire ou développer le menu.
+Accès permanent aux espaces principaux.
+Fil d’Ariane lorsque la profondeur de navigation le justifie.
+2.4. Cohérence de navigation
+Les mêmes conventions doivent être utilisées partout :
+Même présentation des titres.
+Même emplacement des actions principales.
+Même comportement des boutons retour.
+Même logique pour les formulaires.
+Même présentation des filtres.
+Même fonctionnement des notifications.
+L’utilisateur ne doit pas avoir à réapprendre l’interface lorsqu’il change d’espace.
+3. IDENTITÉ VISUELLE ET DESIGN SYSTEM
+3.1. Direction artistique
+Rétention de direction : .Éducation et gestion premium
+L’identité doit exprimer :
+Le sérieux.
+La confiance.
+La modernité.
+La simplicité.
+La rigueur.
+La proximité avec l’utilisateur.
+L’interface doit être élégante sans devenir chargée.
+3.2. Palette de couleurs validée
+Couleur	Code HEX	Utilisation
+Bleu encre profond	#172B46	Navigation et structure principale
+Bleu ardoise	#29445F	Surfaces secondaires
+Ivoire naturelle	#F5F4F0	Fond général
+Blanc	#FFFFFF	Cartes et formulaires
+Orange chaleureux	#F28A45	Actions principales
+Vert sauge	#27856F	Succès et confirmations
+Bleu brume	#DCE8F0	Informations secondaires
+Lavande douce	#E9E5F2	Accents complémentaires
+Rouge erreur	#C94F55	Erreurs et opérations refusées
+Ambre	#D99A32	Alertes et avertissements
+Gris ardoise	#64748B	Textes secondaires
+La palette est considérée comme validée. Elle ne doit pas être remplacée arbitrairement pendant la refonte.
+3.3. Règles d’utilisation
+Le bleu encre structure l’interface.
+L’ivoire et le blanc apportent de la respiration.
+L’orange attire l’attention sur les actions importantes.
+Le vert indique une opération réussie.
+Le rouge indique une erreur ou un refus.
+L’ambre signale un avertissement.
+Le bleu brume et la lavande sont utilisés avec modération.
+Les couleurs ne doivent jamais être le seul moyen de transmettre une information.
+3.4. Typographie
+Utiliser une police sans-serif moderne, lisible et cohérente.
+Inter ou une police équivalente peut être retenue après vérification de ses performances et de sa disponibilité.
+Définir une hiérarchie claire :
+Titres de page.
+Sous-titres.
+Titres de sections.
+Texte courant.
+Informations secondaires.
+Libellés et aides de formulaires.
+Les tailles doivent rester confortables sur les petits écrans.
+3.5. Icônes
+Utiliser une seule famille d’icônes cohérente, par exemple Lucide.
+Les icônes doivent :
+Être compréhensibles.
+Être utilisées de manière uniforme.
+Être accompagnées de libellés lorsque leur signification n’est pas évidente.
+Éviter les illustrations décoratives sans utilité.
+3.6. Formes, ombres et espacements
+Rayons de bordure modérés et cohérents.
+Ombres discrètes.
+Espacements réguliers.
+Alignements rigoureux.
+Cartes sobres.
+Boutons clairement différenciés.
+Les effets visuels ne doivent jamais gêner la lecture.
+3.7. Glassmorphisme
+Le Glassmorphism est autorisé uniquement comme effet complémentaire.
+Utilisations possibles :
+Menus flottants.
+Notifications.
+Navigation secondaire.
+Modales.
+Quelques éléments secondaires du tableau de bord.
+Il ne doit pas être utilisé sur les tableaux financiers denses, les formulaires complexes ou les listes contenant des informations essentielles.
+Prévoir une solution opaque de remplacement lorsque les effets de transparence ou de flou sont mal pris en charge.
+Si cet effet réduit la lisibilité, l’accessibilité ou les performances, il doit être supprimé.
+3.8. Mode sombre
+Le mode sombre n’est pas prioritaire.
+Il ne doit être ajouté que si un besoin réel est identifié et si son intégration reste cohérente avec le design system.
+4. CONCEPTION MOBILE-FIRST ET RESPONSIVE
+4.1. Principe
+L’interface doit être conçue d’abord pour les téléphones, puis adaptée aux tablettes et ordinateurs.
+Il ne suffit pas de réduire une interface ordinateur pour obtenir une bonne interface mobile.
+4.2. Adaptation des écrans
+Sur téléphone :
+Contenu en une colonne lorsque cela facilite la lecture.
+Boutons suffisamment grands pour être touchés facilement.
+Formulaires courts et organisés par sections.
+Informations essentielles visibles sans surtaxe.
+Réduction du défilement horizontal.
+Tableaux transformés en cartes lorsque cela améliore réellement leur utilisation.
+Sur ordinateur :
+Utilisation efficace de l’espace disponible.
+Tableaux plus compléments.
+Possibilité d’afficher plusieurs panneaux.
+Navigation latérale.
+4.3. Réactions aux tableaux
+Les tableaux doivent être adaptés à la taille de l’écran.
+Sur téléphone, privilégier les cartes ou les lignes condensées lorsque les tableaux deviennent difficiles à lire.
+Les informations essentielles doivent rester accessibles.
+Les actions secondaires peuvent être regroupées dans un menu contextuel.
+4.4. Formulaires
+Les formulaires doivent :
+Être organisés par catégories.
+Afficher clairement les champs obligatoires.
+Fournir des exemples lorsque nécessaire.
+Valider les données avant enregistrement.
+Signaler précisément les erreurs.
+Éviter les doubles soumissions.
+Préserver les informations saisies en cas d’erreur lorsque cela est possible.
+Les formulaires longs peuvent être divisés en étapes.
+4.5. États des interfaces
+Chaque écran doit prévoir les états suivants :
+Chargement.
+Affichage normal.
+Liste vide.
+Recherche sans résultat.
+Erreur.
+Succès.
+Connexion indisponible.
+Opération en attente de synchronisation, si cette fonctionnalité existe réellement.
+Une page vide ne doit jamais laisser penser que l’application est bloquée.
+5. ORGANISATION DES SEPT ESPACES
+5.1. ACCUEIL
+Objectif
+Fournir une vue d’ensemble claire de l’activité de CAP SAVOIR.
+Informations à afficher
+Nombre d’élèves actifs.
+Nombre d’anciens élèves.
+Répartition des élèves par groupe.
+Informations sur les inscriptions.
+Présences et absences récentes.
+Financier de CV.
+Paiements reçus.
+Montants restant à payer.
+Dépenses récentes.
+Informations importantes.
+Échéances.
+Raccourcis vers les actions fréquentes.
+Règles
+Les indicateurs doivent provenir des données réelles.
+Chaque indicateur financier doit préciser sa période.
+Les graphiques doivent répondre à une question utile.
+Aucun chiffre fictif ou décoratif.
+Ne pas afficher une trésorerie calculée si les données nécessaires ne sont pas disponibles.
+Raccourcis
+Prévoir notamment :
+Ajouter un élève.
+Enregistrer un paiement.
+Enregistrer une présence.
+Consultez les groupes.
+Ajouter un prospect.
+Enregistrer une dépense.
+5.2. ÉLÈVES
+Fonctionnalités
+Ajouter un élève.
+Modifier ses informations autorisées.
+Rechercher un élève.
+Filtrer les élèves.
+Consulter sa fiche individuelle.
+Consulter son groupe.
+Consulter son statut scolaire.
+Consulter son statut financier.
+Consulter ses paiements.
+Consulter ses reçus.
+Consulter ses présences.
+Consulter son historique.
+Archiver un ancien élève.
+Fiche individuelle
+La fiche doit regrouper les informations essentielles et proposer des sections organisées :
+Identité.
+Informations scolaires.
+Groupe.
+Situation financière.
+Présences.
+Historique.
+Règles
+L’archivage ne doit pas supprimer l’historique.
+Les opérations financières doivent rester consultables.
+Les modifications importantes doivent être traçables.
+Un ancien élève ne doit pas être confondu avec un élève actif.
+5.3. GROUPES
+Fonctionnalités
+Créer un groupe.
+Modifier un groupe.
+Définir les jours et horaires.
+Affecter des élèves.
+Transférer un élève.
+Consulter l’effectif.
+Consultez les séances.
+Consultez les informations du groupe.
+Planning de référence
+Groupe	Jours	Horaires
+G1	Mercredi, samedi, dimanche	16h00–18h00
+G2	Lundi, mercredi, vendredi	19h00–21h00
+G3	Samedi	19h00–21h00
+Ces horaires doivent rester modifiables depuis une configuration centralisée.
+Règles
+Ne pas dupliquer les horaires dans plusieurs parties du code.
+Une modification du planning ne doit pas modifier les séances historiques.
+Un transfert d’élève doit préserver son historique.
+Les effectifs doivent être calculés à partir des données réelles.
+5.4. PRÉSENCES
+Fonctionnalités
+Sélectionner un groupe.
+Sélectionner une séance.
+Sélectionner une date.
+Afficher les élèves concernés.
+Enregistrer les présences.
+Modifier une présence selon les règles autorisées.
+Consulte l’historique.
+Filtrer par période.
+Consulter des statistiques utiles.
+Statuts
+Présent.
+En retard.
+Absence justifiée.
+Absence non justifiée.
+Chaque statut doit être identifiable par un libellé et un signe visuel, pas uniquement par sa couleur.
+Règle métier essentielle
+Une absence ne doit jamais entraîner automatiquement une réduction des frais de scolarité.
+Les présences et la facturation sont deux domaines distincts.
+5.5. FINANCES
+Objectif
+Assurer une gestion financière rigoureuse, traçable et compréhensible.
+L’espace doit être organisé en cinq parties.
+A. Paiements et affectations
+Enregistrer un paiement.
+Gérer les paiements partiels.
+Identifier le mode de paiement.
+Affecter un paiement à une échéance.
+Consulter le montant disponible.
+Gérer les crédits.
+Consultez les soldes.
+Modes de paiement :
+Espèces.
+Orange Money.
+MTN Mobile Money.
+Wave wave.
+Moov Money.
+B. Fabrication et échéances
+Définir les frais.
+Consulte les échéances.
+Afficher les montants payés.
+Afficher les montants restants.
+Consulte l’historique.
+Identifier les retards de paiement.
+C. Remboursements
+Enregistrer un remboursement autorisé.
+Exiger un motif.
+Vérifier le montant remboursable.
+Conserver l’historique.
+Identifier la transaction d’origine.
+D. Dépenses et autres recettes
+Enregistrer une dépense.
+Catégoriser les dépenses.
+Enregistrer les autres recettes.
+Consultez les opérations par période.
+Filtrer par catégorie.
+E. Financier du journal
+Présenter les opérations chronologiquement avec :
+Rendez-vous.
+Référence.
+Nature de l’opération.
+Élève concerné, si applicable.
+Origine.
+Destination.
+Montant.
+Statut.
+Motif de correction, si nécessaire.
+Règles financières non négociables
+Aucun paiement ne doit être enregistré deux fois par erreur.
+Une référence de reçu ne doit jamais être réutilisée.
+Une affectation ne peut pas dépasser le montant disponible.
+Un remboursement ne peut pas dépasser le montant remboursable.
+Un crédit ne peut pas être utilisé au-delà du solde disponible.
+Les factures et soldes doivent rester cohérents.
+Une transaction financière ne doit pas être supprimée silencieusement.
+Toute correction doit être traçable.
+Les dépenses doivent représenter de véritables sorties d’argent.
+Une absence ne doit pas modifier automatiquement les frais.
+Le solde initial de caisse doit être distingué des transactions ordinaires.
+Les reçus doivent conserver leur référence et leur historique.
+Toute opération financière sensible doit être vérifiée avant validation.
+5.6. PERSPECTIVES
+Fonctionnalités
+Ajouter un prospect.
+Modifier ses informations.
+Rechercher un prospect.
+Filtrer les prospects.
+Suivre les prises de contact.
+Consulte l’historique.
+Identifier son statut.
+Convertir un prospect en élève.
+Règles
+Un prospect n’est pas automatiquement un élève inscrit.
+La conversion doit être une opération contrôlée.
+Éviter la création de doublons.
+Conserver l’historique du prospect après conversion.
+5.7. PARAMÈTRES
+Fonctionnalités
+Centraliser les configurations de l’application :
+Informations de CAP SAVOIR.
+Groupes.
+Horaires.
+Niveaux scolaires.
+Tarifs.
+Règles d’inscription.
+Exemptions.
+Paramètres des reçus.
+Paramètres régionaux.
+Sauvegardes.
+Restaurations.
+Paramètres de sécurité disponibles.
+Techniques d’information utiles.
+Les paramètres doivent être centralisés et réutilisés par les différents espaces.
+6. RECHERCHE GLOBALE
+Ajouter une recherche globale si l’architecture existante le permet sans complexité disproportionnée.
+Elle doit permettre de retrouver rapidement :
+Un élève par nom ou numéro.
+Un groupe.
+Un prospect.
+Un paiement par référence.
+Un reçu.
+Une transaction financière.
+Règles
+Afficher des résultats pertinents.
+Distinguer clairement les types de résultats.
+Permettre d’ouvrir directement l’élément recherché.
+Respecter les permissions d’accès.
+Ne pas exposer les données financières à un utilisateur non autorisé.
+Ne pas ralentir l’application.
+La recherche globale doit compléter les filtres locaux, pas les remplacer.
+7. INTERACTIONS ET RETOURS UTILISATEUR
+Chaque opération doit produire un retour compréhensible.
+Exemples :
+Élève ajouté avec succès.
+Paiement enregistré.
+Présence modifiée.
+Remboursement refusé.
+Sauvegarde terminée.
+Connexion indisponible.
+Données non enregistrées.
+Notifications
+Utiliser des notifications discrètes pour les opérations ordinaires.
+Les erreurs nécessitant une intervention doivent rester visibles.
+Les opérations sensibles doivent faire l’objet d’une confirmation adaptée.
+Hiérarchie des actions
+Distinguer clairement :
+Action principale.
+Action secondaire.
+Action neutre.
+Action destructrice.
+Ne pas demander une confirmation excessive pour chaque opération simple.
+Les opérations financières importantes doivent cependant bénéficier de contrôles renforcés.
+Prévention des doubles actions
+Désactiver temporairement le bouton pendant un enregistrement.
+Éviter les soumissions multiples.
+Afficher un état de chargement.
+Vérifier le résultat réel de l’opération.
+Ne jamais annoncer un succès avant confirmation de l’enregistrement.
+8. HISTORIQUE, TRAÇABILITÉ ET INTÉGRITÉ
+Objectif
+Permettre de comprendre ce qui s’est passé dans l’application et de retrouver les opérations importantes.
+Exigences
+Historique des élèves.
+Historique des groupes et transferts.
+Historique des présences.
+Historique des paiements.
+Historique des remboursements.
+Historique des dépenses.
+Historique des corrections.
+Dates cohérentes.
+Références uniques.
+Lorsque l’architecture permet d’identifier les utilisateurs, enregistrer également l’auteur de l’opération.
+Ne pas afficher une traçabilité fictive si aucun système d’identification fiable n’existe.
+Distinction obligatoire
+L’application doit distinguer :
+Création.
+Modification.
+Annulation.
+Archivage.
+Suppression technique, si elle est autorisée.
+Les opérations financières doivent bénéficier d’une protection renforcée.
+9. PWA, CONNECTIVITÉ ET FONCTIONNEMENT HORS LIGNE
+La refonte doit préserver le fonctionnement PWA existant.
+Exigences
+Installation possible lorsque le navigateur le permet.
+Interface adaptée aux appareils mobiles.
+Affichage de l’état de connexion.
+Accès aux données déjà disponibles localement.
+Gestion explicite des opérations non synchronisées si une synchronisation est effectivement mise en place.
+Prévention des doublons lors de la reconnexion.
+Gestion visible des conflits.
+Confirmation de synchronisation uniquement après réponse réelle du serveur.
+Limite importante
+Il ne faut pas présenter une opération comme synchronisée si elle est uniquement enregistrée dans le navigateur.
+Il ne faut pas ajouter de nouvelles écritures hors ligne avant de disposer d’une stratégie fiable de synchronisation, de prévention des doublons et de résolution des conflits.
+La synchronisation entre plusieurs appareils constitue un sujet technique distinct qui doit être validé avec l’architecture backend.
+10. PARAMÈTRES RÉGIONAUX : CÔTE D’IVOIRE
+L’application doit utiliser des paramètres cohérents avec son lieu d’utilisation.
+Élément	Valeur
+Langue	Français
+Localisation	fr-CI
+Fuseau horaire	Afrique/Abidjan
+Décalage local	UTC+0
+Inventez	XOF
+Affichage des dates	JJ-MM-AAAA
+Affichage de l’heure	HH :mm
+Format horaire	24 heures
+Techniques des règles
+Les dates doivent être affichées de manière uniforme dans les sept espaces.
+Les heures ne doivent pas dépendre uniquement du fuseau horaire de l’appareil.
+Les horodatages des événements peuvent être stockés en UTC puis affichés en heure d’Abidjan.
+Les dates sans heure, comme les dates de naissance, doivent être traitées comme des dates civiles et non comme des instants à convertir.
+Les dates de création et de modification doivent être distinguées lorsque cela est utile.
+La source de temps des opérations sensibles doit être cohérente.
+11. LOGO ET ÉLÉMENTS DE MARQUE
+Si un logo officiel existe, conserver le fichier original comme référence.
+Ne pas inventer un logo, déformer un logo existant ou modifier arbitrairement ses proportions.
+Les déclinaisons suivantes peuvent être prévues si les ressources originales sont disponibles :
+Version horizontale.
+Version verticale.
+Symbole seul.
+Version transparente.
+Version carrée.
+Version compacte.
+Impression de version.
+Filigrane.
+Conserver les fichiers sources séparément des fichiers optimisés utilisés dans l’application.
+12. ACCESSIBILITÉ ET CONFORT D’UTILISATION
+L’application doit être utilisable dans de bonnes conditions par différents profils d’utilisateurs.
+Exigences :
+Contraste suffisant entre texte et arrière-plan.
+Tailles de texte lisibles.
+Zones tactiles confortables.
+Libellés explicites.
+Messages d’erreur compréhensibles.
+Navigation cohérente.
+États visuels accessibles.
+Ne jamais utiliser uniquement la couleur pour transmettre une information.
+Prévoir des indicateurs de focus visibles.
+Respecter les préférences de réduction des animations lorsque possible.
+La palette devra faire l’objet de vérifications de contraste avant validation technique définitive.
+13. PERFORMANCES ET FLUIDITÉ
+L’application doit fonctionner correctement sur des téléphones modestes et des connexions variables.
+Priorités :
+Réduire les scripts inutiles.
+Optimiser les images et ressources.
+Éviter les animations coûteuses.
+Limiter les calculs répétés.
+Charger les informations au moment opportun.
+Éviter les écrans surchargés.
+Préserver la rapidité des actions fréquentes.
+La modernisation visuelle ne doit pas entraîner une dégradation des performances.
+14. COHÉRENCE DU DESIGN SYSTEM
+Créer ou consolider un système de composants communs.
+Les composants concernés comprennent notamment :
+Boutons.
+Champs de saisie.
+Sélecteurs.
+Cartes.
+Tableaux.
+Modales.
+Les menus.
+Notifications.
+Badges de statut.
+Filtres.
+Barres de recherche.
+Indicateurs de chargement.
+Messages d’erreur.
+États vides.
+Chaque composant doit avoir des comportements et des apparences cohérents.
+États à prévoir :
+Normal.
+Survol.
+Actif.
+Concentre-toi.
+Désactivé.
+Chargement.
+Erreur.
+Succès.
+Un même composant ne doit pas avoir une apparence différente sans raison fonctionnelle.
+15. ÉLÉMENTS À ÉVITER
+La refonte ne doit pas introduire :
+Des tableaux de bord remplis de statistiques décoratives.
+Des animations permanentes.
+Du Glassmorphism partout.
+Des menus excessivement imbriqués.
+Des couleurs sans fonction claire.
+Des tableaux illisibles sur téléphone.
+Des formulaires inutilement longs.
+Des confirmations répétitives.
+Des fonctionnalités ajoutées uniquement pour faire moderne.
+Des reconstructions inutiles de modules déjà fonctionnels.
+Des modifications silencieuses des règles métier.
+Des suppressions de données ou d’historiques.
+Une synchronisation présentée comme opérationnelle sans preuve technique.
+16. MÉTHODE DE TRAVAIL ET ORDRE D’EXÉCUTION
+La refonte doit suivre cet ordre.
+Phase 1 — Audit de l’existant
+Repérer les fichiers de l’interface.
+Examiner les composants actuels.
+Identifier les styles et scripts existants.
+Vérifier les fonctionnalités déjà opérationnelles.
+Identifier les dépendances.
+Repérer les risques pour les données.
+Établir un état des lieux documenté.
+Phase 2 — Raccordement des maquettes
+Identifier les maquettes déjà approuvées.
+Les comparer à l’interface existante.
+Déterminer les éléments à conserver.
+Raccorder les maquettes au code existant.
+Éviter les créations visuelles redondantes.
+Phase 3 — Refonte visuelle et fonctionnelle
+Applique le système de conception.
+Mettre en place la navigation.
+Adaptateur l’interface mobile.
+Uniformisez les composants.
+Améliorer les interactions.
+Traiter les états des écrans.
+Phase 4 — Intégration progressive des modules
+Intégrer progressivement les sept espaces.
+Chaque espace doit être traité sans compromettre les autres.
+Les règles métier et les données existantes doivent rester protégées.
+Phase 5 — Tests et protection des données
+Testeur :
+Les fonctionnalités existantes.
+Les formulaires.
+La navigation.
+Les recherches.
+Les filtres.
+Les opérations financières.
+Les reçus.
+Les présences.
+Les historiques.
+Les sauvegardes.
+Les restaurations.
+Les comportements mobiles.
+Les états hors ligne réellement pris en charge.
+Toute anomalie importante doit être corrigée avant de poursuivre.
+Phase 6 — Préparation au déploiement
+Vérifier la stabilité.
+Vérifier la sécurité.
+Vérifier la sauvegarde et la restauration.
+Vérifier les performances.
+Vérifier les paramètres régionaux.
+Documenter les changements.
+Préparer le déploiement uniquement après validation.
+17. CRITÈRES DE VALIDATION FINALE
+La refonte sera considérée comme réussie lorsque :
+Les sept espaces sont accessibles et cohérents.
+L’application est réellement utilisable sur téléphone.
+La navigation est simple et prévisible.
+Les couleurs validées sont appliquées correctement.
+Les composants sont uniformes.
+Les formulaires sont clairs.
+Les retours utilisateur sont compréhensibles.
+Les recherches et filtres fonctionnent.
+Les données et historiques sont préservés.
+Les opérations financières respectent toutes les règles métier.
+Les reçus conservent des références uniques.
+Les dates, heures et montants sont cohérents avec la Côte d’Ivoire.
+Les performances restent satisfaisantes.
+Les comportements hors ligne sont clairement définis.
+Les sauvegardes et restaurations sont vérifiées.
+Aucun module fonctionnel n’a été inutilement reconstruit.
+Aucun changement non validé n’a altéré les données existantes.
+18. DIRECTIVE FINALE À RESPECTER
+La refonte de CAP SAVOIR MANAGER doit être conduite avec une logique d’amélioration progressive, de cohérence et de protection des données.
+Le résultat recherché n’est pas simplement une application plus belle.
+C’est un outil de gestion éducative :
+Professionnel.
+Moderne.
+Mobile-d’abord.
+Simple.
+Rapide.
+Cohérent.
+Fiable.
+Traçable.
+Facile à maintenir.
+La priorité reste l’utilité, la lisibilité, la simplicité et la fiabilité. L’esthétique doit renforcer ces qualités, jamais les compromettre.
+Aucune modification du code, des données, des migrations ou de l’architecture ne doit être entreprise sans audit préalable et validation de l’étape concernée.
+MODIFICATION DU CAHIER DES CHARGES
+ARCHITECTURE FONCTIONNELLE ET NAVIGATION DE CAP SAVOIR MANAGER
+Cette section remplace les anciennes dispositions imposant exactement sept espaces principaux.
+1. Principe architectural
+CAP SAVOIR MANAGER ne doit pas être limité artificiellement à un nombre fixe d’espaces.
+L’architecture doit être définie selon :
+La logique des activités de CAP SAVOIR.
+La fréquence d’utilisation des fonctionnalités.
+L’importance des opérations métier.
+La proximité fonctionnelle des modules.
+La simplicité de navigation.
+L’expérience sur téléphone, tablette et ordinateur.
+L’objectif est de minimiser la complexité de navigation sans regrouper artificiellement des fonctionnalités différentes.
+2. Architecture fonctionnelle de référence
+L’application doit être organisée autour de huit domaines fonctionnels.
+1. ACCUEIL
+Tableau de bord.
+Indicateurs essentiels.
+Alertes et échéances.
+Activités récentes.
+Actions rapides.
+2. ÉLÈVES
+Liste des élèves.
+Inscriptions.
+Fiches individuelles.
+Informations scolaires.
+Situation financière.
+Présences et historique.
+Anciens élèves et archives.
+3. GROUPES
+Liste des groupes.
+Création et configuration.
+Affectations.
+Transferts.
+Emplois du temps.
+Séances de spiritisme.
+Effectifs.
+4. PRÉSENCES
+Saisie des présences.
+Gestion des retards.
+Absences justifiées et non justifiées.
+Historique.
+Filtres.
+Statistiques de présence.
+5. FINANCES
+Paiements.
+Affectations de paiements.
+Facturation et échéances.
+Reçus.
+Remboursements.
+Crédits.
+Dépenses.
+Autres recettes.
+Financier de journal.
+6. PERSPECTIVES
+Liste des prospects.
+Enregistrement.
+Suivi des contacts.
+Historique.
+Statuts.
+Conversion en élève.
+7. RAPPORTS
+Rapports scolaires.
+Rapports sur les élèves.
+Rapports sur les groupes.
+Rapports de présence.
+Rapports financiers.
+Analyse des paiements.
+Analyse des dépenses.
+Statistiques par période.
+Exports, selon les possibilités techniques.
+Les rapports doivent être distincts du tableau de bord : l’Accueil sert à surveiller rapidement l’activité, tandis que Rapports permet d’analyser les données et de prendre des décisions.
+8. PARAMÈTRES
+Informations de CAP SAVOIR.
+Niveaux scolaires.
+Tarifs.
+Règles d’inscription.
+Groupes et horaires.
+Exemptions.
+Configuration des reçus.
+Paramètres régionaux.
+Sauvegardes et restaurations.
+Paramètres de sécurité disponibles.
+3. Architecture de navigation hybride
+Le nombre de domaines fonctionnels ne doit pas correspondre obligatoirement au nombre de boutons visibles simultanément.
+Sur téléphone
+Navigation principale compacte.
+Accès direct aux destinations les plus fréquentes.
+Menu « Plus » pour les autres domaines.
+Actions rapides accessibles sans parcourir plusieurs menus.
+Navigation secondaire adaptée à chaque domaine.
+Bouton retour clairement identifiable.
+Aucun menu surchargé.
+La sélection des éléments de navigation doit être fondée sur les usages réels, et non sur une préférence esthétique.
+Sur tablette
+Navigation adaptée à la largeur disponible.
+Possibilité d’afficher davantage de destinations.
+Maintien d’une hiérarchie claire.
+Sur ordinateur
+Barre latérale organisée.
+Accès aux huit domaines.
+Possibilité de réduire ou développer la navigation.
+Sous-menus clairement identifiés.
+Fil d’Ariane lorsque nécessaire.
+4. Règles de conception de la navigation
+Chaque fonctionnalité doit être positionnée selon :
+Son objectif métier.
+Sa relation avec les autres fonctionnalités.
+Sa fréquence d’utilisation.
+Son importance opérationnelle.
+Le profil de l’utilisateur qui l’utilise.
+Éviter :
+Les espaces artificiellement créés.
+Les espaces surchargés.
+Les fonctionnalités dispersées sans logique.
+Les sous-menus excessivement profonds.
+Les doublons entre plusieurs domaines.
+Les actions essentielles cachées dans des menus difficiles à trouver.
+5. Évolutivité
+L’architecture doit permettre l’ajout futur de nouveaux domaines sans imposer une refonte complète de la navigation.
+Tout nouveau domaine devra justifier son existence par une véritable responsabilité fonctionnelle.
+Une fonctionnalité secondaire doit rester dans son domaine d’origine lorsqu’elle ne nécessite pas une autonomie particulière.
+6. Validation de l’architecture
+Avant l’implémentation, réaliser une analyse de l’ensemble des fonctionnalités existantes et prévues.
+Pour chaque fonctionnalité, identifier :
+Son domaine de rattachement.
+Son niveau de navigation.
+Sa fréquence d’utilisation.
+L’importance du fils.
+Les autres fonctionnalités auxquelles elle est liée.
+Son comportement sur téléphone et ordinateur.
+Produire une cartographie de navigation avant de modifier le code.
+L’architecture de huit domaines constitue une base de conception à valider après cet audit. Elle ne doit pas être considérée comme une obligation rigide si l’analyse des usages révèle une meilleure organisation.
+7. Décision définitive
+La qualité de l’expérience utilisateur prime sur le nombre d’espaces.
+CAP SAVOIR MANAGER adopte une architecture fonctionnelle évolutive, organisée autour de huit domaines de référence et accessible au moyen d’une navigation hybride mobile-first.
+La simplicité, la rapidité d’accès, la cohérence et la facilité d’apprentissage sont les critères déterminants.
+:::

@@ -1,11 +1,12 @@
-<div align="center">
+# cap-savoir-manager
+Application de gestion du centre CAP SAVOIR
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+## Lancement local
 
-  <h1>Built with AI Studio</h2>
+Prérequis : Node.js (aucune dépendance npm à installer).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Depuis la racine du dépôt, lancer `node tools/serve-local.js`, puis ouvrir
+`http://localhost:8080`. Arrêter le serveur avec `Ctrl+C`.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+Les données de l'application sont stockées localement dans le navigateur. Le
+serveur de développement ne configure aucun compte, API ni service Cloudflare.

@@ -1,0 +1,9 @@
+*.bak
+*.avant-correction.bak
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+hosting/
+firebase-debug.log

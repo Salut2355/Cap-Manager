@@ -1,0 +1,32 @@
+{
+  "name": "cap-savoir-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gestion du centre éducatif CAP SAVOIR",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:client && node server.ts",
+    "start": "node server.ts",
+    "build:client": "esbuild src/client/cloud-sync.ts --bundle --format=esm --platform=browser --outfile=dist/cloud-sync.js",
+    "build:hosting": "npm run build:client && node tools/prepare-hosting.mjs",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "build": "npm run build:client && node --test tests/*.test.js",
+    "lint": "npx tsc --noEmit && node --check server.ts && node --check tools/prepare-hosting.mjs && node --check js/storage-recovery.js && node --check js/abidjan-time.js && node --check js/settings.js && node --check js/students.js && node --check js/attendance.js && node --check js/operations.js && node --check js/reports.js && node --check js/global-search.js && node --check js/app.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
+    "esbuild": "^0.28.2",
+    "express": "^5.3.0",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
