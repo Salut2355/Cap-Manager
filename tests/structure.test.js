@@ -7,25 +7,21 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const serverSource = fs.readFileSync(path.join(root, "server.ts"), "utf8");
+const appTsx = fs.readFileSync(path.join(root, "src", "App.tsx"), "utf8");
+const mainTsx = fs.readFileSync(path.join(root, "src", "main.tsx"), "utf8");
 
-test("main app container and app panels are present and closed", () => {
-  assert.equal((html.match(/<main\b/g) || []).length, 1);
-  assert.equal((html.match(/<\/main>/g) || []).length, 1);
-  assert.match(html, /<main\s+id="app"[^>]*>[\s\S]*<\/main>/);
-  for (const panel of ["dashboard", "students", "attendance", "operations"]) {
-    assert.match(html, new RegExp(`data-app-panel="${panel}"`));
-  }
+test("Vite SPA HTML entry mounts React root and declares PWA metadata", () => {
+  assert.match(html, /<div id="root"><\/div>/);
+  assert.match(html, /<script type="module" src="\/src\/main\.tsx"><\/script>/);
+  assert.match(html, /<title>CAP SAVOIR MANAGER<\/title>/);
+  assert.match(html, /<link rel="manifest" href="\/manifest\.json">/);
+  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
 
-test("every referenced local script exists and the order respects dependencies", () => {
-  const scripts = [...html.matchAll(/<script\s+src="\.\/([^\"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(scripts, ["js/storage-recovery.js", "js/students.js", "js/attendance.js", "js/operations.js", "js/app.js"]);
-  scripts.forEach(file => assert.equal(fs.existsSync(path.join(root, file)), true, `${file} missing`));
-});
-
-test("local favicon variants exist and are referenced by the document", () => {
-  assert.match(html, /<link rel="icon" href="\.\/favicon\.ico"/);
-  assert.match(html, /<link rel="icon" href="\.\/favicon\.svg" type="image\/svg\+xml"/);
+test("local favicon variants exist and are served by server.ts", () => {
+  assert.match(html, /<link rel="alternate icon" href="\/favicon\.ico">/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg">/);
   const ico = fs.readFileSync(path.join(root, "favicon.ico"));
   assert.equal(ico.readUInt16LE(0), 0);
   assert.equal(ico.readUInt16LE(2), 1);
@@ -34,24 +30,54 @@ test("local favicon variants exist and are referenced by the document", () => {
   assert.equal(ico[7], 32);
   assert.equal(ico.readUInt32LE(18), 22);
   assert.match(fs.readFileSync(path.join(root, "favicon.svg"), "utf8"), /<svg\b/);
-  assert.match(fs.readFileSync(path.join(root, "tools", "serve-local.js"), "utf8"), /"favicon\.ico", "favicon\.svg"/);
+  assert.match(serverSource, /'\/favicon\.ico',\s*'\/favicon\.svg'/);
 });
 
-test("attendance and operations section hosts exist for module initialization", () => {
-  assert.match(html, /id="attendance-section"[^>]*data-app-panel="attendance"/);
-  assert.match(html, /id="operations-section"[^>]*data-app-panel="operations"/);
-  assert.match(fs.readFileSync(path.join(root, "js", "attendance.js"), "utf8"), /attendance-session-status/);
-  assert.match(fs.readFileSync(path.join(root, "js", "operations.js"), "utf8"), /prepare-charges/);
-});
-
-test("all primary navigation views have matching panels and mobile navigation", () => {
-  const views = ["dashboard", "students", "groups", "attendance", "operations"];
-  for (const view of views) {
-    assert.match(html, new RegExp(`data-view="${view}"`));
-    assert.match(html, new RegExp(`data-app-panel="${view}"`));
+test("all modular backend route files and frontend view files exist cleanly", () => {
+  for (const rel of [
+    "src/routes/system.ts",
+    "src/routes/sync.ts",
+    "src/routes/team.ts",
+    "src/routes/audit.ts",
+    "src/core/abidjan-time.ts",
+    "src/core/storage-recovery.ts",
+    "src/core/settings-store.ts",
+    "src/core/students-store.ts",
+    "src/core/attendance-store.ts",
+    "src/core/finance-engine.ts",
+    "src/core/receipt-printer.ts",
+    "src/core/reports-engine.ts",
+    "src/core/global-search.ts",
+    "src/core/cloud-sync.ts",
+    "src/views/DashboardView.tsx",
+    "src/views/StudentsView.tsx",
+    "src/views/GroupsView.tsx",
+    "src/views/AttendanceView.tsx",
+    "src/views/OperationsView.tsx",
+    "src/views/ProspectsView.tsx",
+    "src/views/ReportsView.tsx",
+    "src/views/SettingsView.tsx",
+  ]) {
+    assert.equal(fs.existsSync(path.join(root, rel)), true, `Missing module: ${rel}`);
   }
-  assert.match(html, /class="mobile-nav"/);
-  assert.match(html, /id="dashboard-reminders"/);
-  assert.match(html, /id="dashboard-recent"/);
-  assert.match(html, /id="groups-overview"/);
+  assert.match(appTsx, /<AppShell>/);
+  assert.match(mainTsx, /serviceWorker\.register\('\/service-worker\.js'\)/);
+});
+
+test("server.ts mounts modular API routers and Vite dev middleware without native alerts or window.open", () => {
+  assert.match(serverSource, /app\.use\('\/api\/sync', syncRouter\)/);
+  assert.match(serverSource, /app\.use\('\/api\/team', teamRouter\)/);
+  assert.match(serverSource, /app\.use\('\/api\/audit', auditRouter\)/);
+  assert.match(serverSource, /app\.use\('\/api', systemRouter\)/);
+  assert.match(serverSource, /createViteServer/);
+
+  for (const dir of ["src/views", "src/components", "src/context", "src/core"]) {
+    const absDir = path.join(root, dir);
+    for (const file of fs.readdirSync(absDir)) {
+      const content = fs.readFileSync(path.join(absDir, file), "utf8");
+      assert.doesNotMatch(content, /\bwindow\.open\s*\(/, `Forbidden window.open in ${dir}/${file}`);
+      assert.doesNotMatch(content, /\bwindow\.alert\s*\(/, `Forbidden window.alert in ${dir}/${file}`);
+      assert.doesNotMatch(content, /\bwindow\.confirm\s*\(/, `Forbidden window.confirm in ${dir}/${file}`);
+    }
+  }
 });

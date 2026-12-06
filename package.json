@@ -5,19 +5,25 @@
   "description": "Gestion du centre éducatif CAP SAVOIR",
   "type": "module",
   "scripts": {
-    "dev": "npm run build:client && node server.ts",
+    "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build:client": "esbuild src/client/cloud-sync.ts --bundle --format=esm --platform=browser --outfile=dist/cloud-sync.js",
+    "build:client": "vite build",
     "build:hosting": "npm run build:client && node tools/prepare-hosting.mjs",
+    "build:cloudflare": "npm run build:hosting",
     "deploy:hosting": "firebase deploy --only hosting",
-    "build": "npm run build:client && node --test tests/*.test.js",
-    "lint": "npx tsc --noEmit && node --check server.ts && node --check tools/prepare-hosting.mjs && node --check js/storage-recovery.js && node --check js/abidjan-time.js && node --check js/settings.js && node --check js/students.js && node --check js/attendance.js && node --check js/operations.js && node --check js/reports.js && node --check js/global-search.js && node --check js/app.js",
-    "test": "node --test tests/*.test.js"
+    "deploy:cloudflare": "npx wrangler pages deploy hosting --project-name=cap-savoir-manager",
+    "build": "npm run build:client",
+    "lint": "npx tsc --noEmit && node --check tools/prepare-hosting.mjs && node --check service-worker.js",
+    "test": "tsx --test tests/*.test.js"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
@@ -25,8 +31,13 @@
     "express": "^5.3.0",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1",
+    "lucide-react": "^1.88.0",
     "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

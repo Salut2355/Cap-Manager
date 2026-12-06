@@ -9,6 +9,15 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "cap-savoir-manager",
+          "region": "europe-west2"
+        }
+      }
+    ],
     "headers": [
       {
         "source": "/@(index.html|service-worker.js|manifest.json)",

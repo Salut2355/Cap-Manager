@@ -1,8 +1,7 @@
-
 "use strict";
 
 const CACHE_PREFIX = "cap-savoir-manager-";
-const CACHE_NAME = `${CACHE_PREFIX}v12`;
+const CACHE_NAME = `${CACHE_PREFIX}v19`;
 
 const FILES_TO_CACHE = [
   "./",
@@ -10,20 +9,19 @@ const FILES_TO_CACHE = [
   "./favicon.ico",
   "./favicon.svg",
   "./manifest.json",
-  "./css/style.css",
+  "./assets/brand/cap-savoir-mark.png",
   "./assets/brand/source/cap-savoir-horizontal.png.png",
-  "./js/storage-recovery.js",
-  "./js/abidjan-time.js",
-  "./js/settings.js",
-  "./js/students.js",
-  "./js/attendance.js",
-  "./js/operations.js",
-  "./js/reports.js",
-  "./js/global-search.js",
-  "./js/app.js"
+  "./assets/icons/apple-touch-icon.png",
+  "./assets/icons/pwa-192x192.png",
+  "./assets/icons/pwa-512x512.png",
+  "./assets/icons/pwa-maskable-512x512.png",
+  "./assets/fonts/plus-jakarta-sans-latin.woff2",
+  "./assets/fonts/plus-jakarta-sans-latin-ext.woff2",
+  "./assets/fonts/jetbrains-mono-latin.woff2",
+  "./assets/fonts/jetbrains-mono-latin-ext.woff2"
 ];
 
-// Installation : mise en cache des fichiers essentiels
+// Installation : mise en cache des ressources essentielles du shell Vite/PWA
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -52,22 +50,21 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Utiliser la version réseau lorsqu'elle est disponible, avec repli hors connexion.
+// Réseau d'abord avec mise en cache opportuniste des bundles Vite et repli hors ligne.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
 
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   const isNavigation = event.request.mode === "navigate";
-  const isStaticAsset = /\.(?:html|css|js|json|svg|ico|png|webmanifest)$/i.test(url.pathname);
+  const isStaticAsset = /\.(?:html|css|js|json|svg|ico|png|jpg|webp|woff2|webmanifest)$/i.test(url.pathname);
   if (!isNavigation && !isStaticAsset) return;
 
   event.respondWith(
     (async () => {
-      // L'icône est précachée et stable pour cette version : la servir d'abord
-      // évite un échec réseau inutile sur la requête automatique du navigateur.
       if (/\/favicon\.(?:ico|svg)$/i.test(url.pathname)) {
         const cachedIcon = await caches.match(event.request).catch(() => null);
         if (cachedIcon) return cachedIcon;

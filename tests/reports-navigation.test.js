@@ -4,158 +4,76 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-const vm = require("node:vm");
 
+const reportsEngine = require("../src/core/reports-engine.ts");
 const root = path.resolve(__dirname, "..");
-const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const reportsSource = fs.readFileSync(path.join(root, "js", "reports.js"), "utf8");
-const abidjanTimeSource = fs.readFileSync(path.join(root, "js", "abidjan-time.js"), "utf8");
+const shellSource = fs.readFileSync(path.join(root, "src", "components", "AppShell.tsx"), "utf8");
+const reportsView = fs.readFileSync(path.join(root, "src", "views", "ReportsView.tsx"), "utf8");
+const dialogsSource = fs.readFileSync(path.join(root, "src", "components", "Dialogs.tsx"), "utf8");
 
-test("all 8 functional domains, collapsible sidebar, back buttons, breadcrumb, and student sub-tabs exist in index.html", () => {
+test("all 8 domains, desktop sidebar, breadcrumb topbar, and integrated dialogs are implemented", () => {
   const domains = ["dashboard", "students", "groups", "attendance", "operations", "prospects", "reports", "settings"];
-  domains.forEach(domain => {
-    assert.match(html, new RegExp(`data-app-panel="${domain}"`));
-    assert.match(html, new RegExp(`data-view="${domain}"`));
-  });
-  for (const id of [
-    "app-shell",
-    "sidebar-toggle-btn",
-    "mobile-back-btn",
-    "topbar-back-btn",
-    "app-breadcrumb",
-    "mobile-more-trigger",
-    "mobile-more-sheet",
-    "reports-section"
-  ]) {
-    assert.match(html, new RegExp(`id="${id}"`));
+  for (const domain of domains) {
+    assert.match(shellSource, new RegExp(`id:\\s*'${domain}'`));
   }
-  assert.match(html, /data-students-tab="directory"/);
-  assert.match(html, /data-students-tab="register"/);
-  assert.match(html, /data-students-tab="archives"/);
+  assert.match(shellSource, /lg:w-64/);
+  assert.match(shellSource, /aria-label="Navigation principale"/);
+  assert.match(shellSource, /aria-label="Navigation mobile"/);
+  assert.match(dialogsSource, /<dialog/);
+  assert.match(reportsView, /Période analysée/);
 });
 
-test("ReportsManager computes real analytics and supports period filtering and exports", () => {
-  const elements = new Map();
-  const makeEl = (tag = "div") => {
-    const listeners = {};
-    const children = [];
-    const el = {
-      tagName: tag.toUpperCase(),
-      dataset: {},
-      className: "",
-      id: "",
-      value: "",
-      hidden: false,
-      style: {},
-      _text: "",
-      _html: "",
-      attrs: {},
-      set innerHTML(v) { this._html = String(v); },
-      get innerHTML() { return this._html; },
-      set textContent(v) { this._text = String(v); },
-      get textContent() { return this._text; },
-      setAttribute(k, v) { this.attrs[k] = String(v); },
-      getAttribute(k) { return this.attrs[k] ?? null; },
-      addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
-      dispatchEvent(ev) { (listeners[ev.type] || []).forEach(fn => fn(ev)); },
-      append(...nodes) { children.push(...nodes); },
-      appendChild(n) { children.push(n); return n; },
-      replaceChildren(...nodes) { children.length = 0; children.push(...nodes); },
-      querySelector(sel) {
-        if (sel.startsWith("#")) return elements.get(sel.slice(1)) || null;
-        return null;
-      },
-      querySelectorAll() { return []; },
-      remove() {}
-    };
-    return el;
+test("reports engine computes period presets, financial KPIs, channel closure, group attendance, and safe overdue CSV", () => {
+  const monthRange = reportsEngine.resolveReportRange("current_month", "", "", "2026-11-28");
+  assert.deepEqual(monthRange, { start: "2026-11-01", end: "2026-11-28" });
+
+  const prevRange = reportsEngine.resolveReportRange("previous_month", "", "", "2026-11-28");
+  assert.deepEqual(prevRange, { start: "2026-10-01", end: "2026-10-31" });
+
+  const schoolRange = reportsEngine.resolveReportRange("school_year", "", "", "2026-11-28");
+  assert.deepEqual(schoolRange, { start: "2026-09-01", end: "2026-11-28" });
+
+  const students = [
+    { id: "s1", name: "Awa Koné", parent: "Koné", phone: "0701020304", level: "CM2", group: "G1", startDate: "2026-11-01", createdAt: "2026-11-01T00:00:00Z", levelHistory: [], groupHistory: [], archived: false },
+    { id: "s2", name: "Koffi Yao", parent: "Yao", phone: "0501020304", level: "6e", group: "G2", startDate: "2026-10-05", createdAt: "2026-10-05T00:00:00Z", levelHistory: [], groupHistory: [], archived: true },
+  ];
+  const ledger = {
+    charges: [
+      { id: "c1", studentId: "s1", studentName: "Awa Koné", kind: "tuition", label: "Novembre", amount: 5000, periodStart: "2026-11-01", dueDate: "2026-11-01", graceUntil: "2026-11-16" },
+      { id: "c2", studentId: "s1", studentName: "Awa Koné", kind: "tuition", label: "Décembre", amount: 5000, periodStart: "2026-11-20", dueDate: "2026-11-20", graceUntil: "2026-12-05" },
+    ],
+    payments: [
+      { id: "p1", chargeId: "c1", studentId: "s1", studentName: "Awa Koné", amount: 5000, appliedAmount: 5000, creditAmount: 0, date: "2026-11-05", method: "Wave" },
+    ],
+    refunds: [],
+    credits: [],
+    creditApplications: [],
+    expenses: [{ id: "e1", label: "Craies", category: "Fournitures", amount: 1500, date: "2026-11-06", method: "Espèces" }],
+    inflows: [],
+    prospects: [{ id: "pr1", name: "Mariam", phone: "0102030405", level: "6e", group: "G1", status: "Inscrit" }],
+    billingBaselines: [],
   };
+  const attendance = [
+    { id: "a1", date: "2026-11-14", group: "G1", sessionStatus: "completed", entries: [{ studentId: "s1", studentName: "Awa Koné", status: "present" }] },
+    { id: "a2", date: "2026-10-14", group: "G2", sessionStatus: "completed", entries: [{ studentId: "s2", studentName: "Koffi Yao", status: "absent_unjustified" }] },
+  ];
 
-  for (const id of [
-    "reports-section", "reports-content-host", "reports-message", "reports-period-label",
-    "reports-preset", "reports-from-wrap", "reports-to-wrap", "reports-from", "reports-to"
-  ]) {
-    const el = makeEl("div");
-    el.id = id;
-    if (id === "reports-preset") el.value = "month";
-    elements.set(id, el);
-  }
+  const summary = reportsEngine.buildReportsSummary(monthRange, students, ledger, attendance);
+  assert.equal(summary.studentReceipts, 5000);
+  assert.equal(summary.totalOut, 1500);
+  assert.equal(summary.netCashFlow, 3500);
+  assert.equal(summary.byGroup.find((g) => g.group === "G1")?.presentCount, 1);
+  assert.equal(summary.byGroup.find((g) => g.group === "G2"), undefined);
 
-  let downloaded = [];
-  const context = vm.createContext({
-    Intl, Date, Number, String, Math, Object, Array, Map, Set, JSON,
-    Blob: class Blob { constructor(parts, opts) { this.parts = parts; this.type = opts?.type; } },
-    URL: { createObjectURL: () => "blob:test", revokeObjectURL: () => {} },
-    setTimeout: () => 0,
-    console,
-    document: {
-      getElementById: id => elements.get(id) || null,
-      querySelector: sel => (sel.startsWith("#") ? elements.get(sel.slice(1)) || null : null),
-      querySelectorAll: () => [],
-      createElement: tag => {
-        const el = makeEl(tag);
-        if (tag === "a") el.click = () => downloaded.push({ filename: el.download });
-        return el;
-      },
-      body: { appendChild: () => {} }
+  const csv = reportsEngine.buildOverdueCsv([
+    {
+      student: { ...students[0], name: "=CMD|calc" },
+      dueNow: 5000,
+      upcoming: 0,
+      totalDue: 5000,
+      overdueChargesCount: 1,
+      openCharges: [],
     },
-    StudentManager: {
-      getAll: () => [
-        { id: "s1", name: "Awa Koné", level: "CM2", group: "G1", startDate: "2026-11-01", archived: false },
-        { id: "s2", name: "Koffi Yao", level: "6e", group: "G2", startDate: "2026-10-05", archived: true }
-      ]
-    },
-    AttendanceManager: {
-      getAll: () => [
-        {
-          id: "a1", date: "2026-11-14", group: "G1", sessionStatus: "completed",
-          entries: [{ studentId: "s1", studentName: "Awa Koné", status: "present", reason: "" }]
-        },
-        {
-          id: "a2", date: "2026-10-14", group: "G2", sessionStatus: "completed",
-          entries: [{ studentId: "s2", studentName: "Koffi Yao", status: "absent", reason: "" }]
-        }
-      ]
-    },
-    OperationsManager: {
-      getAll: () => ({
-        charges: [{ id: "c1", studentId: "s1", amount: 5000, dueDate: "2026-11-01", periodStart: "2026-11-01" }],
-        payments: [{ id: "p1", chargeId: "c1", studentId: "s1", studentName: "Awa Koné", amount: 5000, appliedAmount: 5000, date: "2026-11-05", method: "Wave" }],
-        refunds: [],
-        credits: [],
-        creditApplications: [],
-        expenses: [{ id: "e1", label: "Craies", category: "Fournitures", amount: 1500, date: "2026-11-06", method: "Espèces" }],
-        inflows: [],
-        prospects: [{ id: "pr1", name: "Mariam", status: "Inscrit", createdAt: "2026-11-02T10:00:00Z" }]
-      })
-    },
-    SettingsManager: {
-      getGroups: () => [
-        { id: "G1", name: "G1", aliases: [], days: [0, 3, 6], hours: "16 h–18 h", active: true },
-        { id: "G2", name: "G2", aliases: [], days: [1, 3, 5], hours: "19 h–21 h", active: true }
-      ],
-      getLevels: () => [{ name: "CM2" }, { name: "6e" }],
-      formatGroupDays: days => days.join(",")
-    }
-  });
-
-  vm.runInContext(`${abidjanTimeSource}\nAbidjanTime.syncFromTimestamp(Date.parse("2026-11-28T12:00:00Z"), 0);\n${reportsSource}\nglobalThis.__ReportsManager = ReportsManager;`, context);
-  const rm = context.__ReportsManager;
-
-  rm.init();
-  assert.equal(elements.get("reports-period-label").textContent, "Du 01-11-2026 au 28-11-2026");
-
-  // Switch through all tabs cleanly without throwing
-  for (const tab of ["overview", "students", "groups", "attendance", "finance", "exports"]) {
-    rm.setActiveTab(tab);
-    assert.equal(rm.getActiveTab(), tab);
-    assert.equal(elements.get("reports-message").textContent, "");
-  }
-
-  // Test period preset switching to "all"
-  const presetEl = elements.get("reports-preset");
-  presetEl.value = "all";
-  presetEl.dispatchEvent({ type: "change" });
-  assert.equal(elements.get("reports-period-label").textContent, "Tout l’historique");
-  assert.equal(downloaded.length, 0);
+  ]);
+  assert.match(csv, /"'=CMD\|calc"/);
 });

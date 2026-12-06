@@ -1,29 +1,35 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const test = require("node:test");
-const vm = require("node:vm");
 const { createHash } = require("node:crypto");
+const test = require("node:test");
 
-const source = fs.readFileSync(path.join(__dirname, "..", "js", "storage-recovery.js"), "utf8");
+const { DataRecoveryManager, STORAGE_KEYS } = require("../src/core/storage-recovery.ts");
+
 const keys = {
-  students: "cap-savoir-students-v1",
-  attendance: "cap-savoir-attendance-v1",
-  operations: "cap-savoir-operations-v1"
+  students: STORAGE_KEYS.students,
+  attendance: STORAGE_KEYS.attendance,
+  operations: STORAGE_KEYS.operations,
 };
-const journalKey = "cap-savoir-restore-journal-v1";
+const journalKey = STORAGE_KEYS.journal;
+
 const emptyOperations = () => ({
-  charges: [], payments: [], refunds: [], credits: [], creditApplications: [],
-  expenses: [], inflows: [], prospects: [], billingBaselines: []
+  charges: [],
+  payments: [],
+  refunds: [],
+  credits: [],
+  creditApplications: [],
+  expenses: [],
+  inflows: [],
+  prospects: [],
+  billingBaselines: [],
 });
 
 function stores(prefix) {
   return {
     students: JSON.stringify([{ id: `${prefix}-student` }]),
     attendance: JSON.stringify([{ id: `${prefix}-session`, date: "2026-11-10", group: "G1", entries: [] }]),
-    operations: JSON.stringify(emptyOperations())
+    operations: JSON.stringify(emptyOperations()),
   };
 }
 
@@ -32,8 +38,9 @@ function makeEnvironment(seed = {}, options = {}) {
   const writes = [];
   const setCounts = new Map();
   let removeJournalFailures = options.removeJournalFailures || 0;
-  let failGet = options.failGet || null;
-  const localStorage = {
+  const failGet = options.failGet ? { ...options.failGet } : null;
+
+  const localStorageMock = {
     getItem(key) {
       if (failGet?.key === key && failGet.skip > 0) {
         failGet.skip--;
@@ -52,7 +59,9 @@ function makeEnvironment(seed = {}, options = {}) {
         error.name = "QuotaExceededError";
         throw error;
       }
-      if (options.failSet?.(key, count, String(value))) throw new Error("simulated write interruption");
+      if (options.failSet?.(key, count, String(value))) {
+        throw new Error("simulated write interruption");
+      }
       data.set(key, String(value));
     },
     removeItem(key) {
@@ -61,22 +70,33 @@ function makeEnvironment(seed = {}, options = {}) {
         throw new Error("simulated journal cleanup failure");
       }
       data.delete(key);
-    }
-  };
-  const context = vm.createContext({
-    localStorage,
-    navigator: options.noLocks ? {} : { locks: { request: async (_name, callback) => callback() } },
-    crypto: {
-      randomUUID: () => "restore-test-id",
-      subtle: { digest: async (_algorithm, bytes) => Uint8Array.from(createHash("sha256").update(Buffer.from(bytes)).digest()).buffer }
     },
-    TextEncoder,
-    document: { getElementById: () => null },
-    console
+  };
+
+  Object.defineProperty(globalThis, "localStorage", {
+    value: localStorageMock,
+    configurable: true,
+    writable: true,
   });
-  vm.runInContext(source, context, { filename: "storage-recovery.js" });
-  vm.runInContext("globalThis.__recovery = DataRestoreRecovery", context);
-  return { recovery: context.__recovery, data, writes, localStorage };
+  Object.defineProperty(globalThis, "navigator", {
+    value: options.noLocks ? {} : { locks: { request: async (_name, callback) => callback() } },
+    configurable: true,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, "crypto", {
+    value: {
+      randomUUID: () => "restore-test-id",
+      subtle: {
+        digest: async (_algorithm, bytes) =>
+          Uint8Array.from(createHash("sha256").update(Buffer.from(bytes)).digest()).buffer,
+      },
+    },
+    configurable: true,
+    writable: true,
+  });
+
+  const recovery = new DataRecoveryManager();
+  return { recovery, data, writes, localStorage: localStorageMock };
 }
 
 function journal(originals, targets, decision = "ROLLBACK") {
@@ -95,9 +115,9 @@ test("restore persists and rereads its complete journal before the first registr
   const app = makeEnvironment(Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]])));
   await app.recovery.ready;
   await app.recovery.restore(targetList(target), original, () => {});
-  const registryWrites = app.writes.filter(write => Object.values(keys).includes(write.key));
+  const registryWrites = app.writes.filter((write) => Object.values(keys).includes(write.key));
   assert.equal(registryWrites.length, 3);
-  assert.ok(app.writes.findIndex(write => write.key === journalKey) < app.writes.findIndex(write => Object.values(keys).includes(write.key)));
+  assert.ok(app.writes.findIndex((w) => w.key === journalKey) < app.writes.findIndex((w) => Object.values(keys).includes(w.key)));
   assert.deepEqual(Object.fromEntries(Object.entries(keys).map(([name, key]) => [name, app.data.get(key)])), target);
   assert.equal(app.data.has(journalKey), false);
 });
@@ -109,7 +129,7 @@ test("a quota failure while writing the journal leaves all three registries unto
   await app.recovery.ready;
   await assert.rejects(app.recovery.restore(targetList(target), original, () => {}), /journal.*enregistré/i);
   for (const [name, key] of Object.entries(keys)) assert.equal(app.data.get(key), original[name]);
-  assert.equal(app.writes.some(write => Object.values(keys).includes(write.key)), false);
+  assert.equal(app.writes.some((write) => Object.values(keys).includes(write.key)), false);
 });
 
 test("restart recovery rolls back every simulated pre-commit interruption point", async () => {
@@ -117,11 +137,15 @@ test("restart recovery rolls back every simulated pre-commit interruption point"
   const target = stores("new");
   for (let writtenCount = 0; writtenCount <= 3; writtenCount++) {
     const seed = Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]]));
-    Object.entries(keys).slice(0, writtenCount).forEach(([name, key]) => seed[key] = target[name]);
+    Object.entries(keys).slice(0, writtenCount).forEach(([name, key]) => {
+      seed[key] = target[name];
+    });
     seed[journalKey] = journal(original, target, "ROLLBACK");
     const restarted = makeEnvironment(seed);
     await restarted.recovery.ready;
-    for (const [name, key] of Object.entries(keys)) assert.equal(restarted.data.get(key), original[name], `rollback point ${writtenCount}, ${name}`);
+    for (const [name, key] of Object.entries(keys)) {
+      assert.equal(restarted.data.get(key), original[name], `rollback point ${writtenCount}, ${name}`);
+    }
     assert.equal(restarted.data.has(journalKey), false);
   }
 });
@@ -131,11 +155,15 @@ test("restart recovery completes the durable commit decision after every interru
   const target = stores("new");
   for (let writtenCount = 0; writtenCount <= 3; writtenCount++) {
     const seed = Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]]));
-    Object.entries(keys).slice(0, writtenCount).forEach(([name, key]) => seed[key] = target[name]);
+    Object.entries(keys).slice(0, writtenCount).forEach(([name, key]) => {
+      seed[key] = target[name];
+    });
     seed[journalKey] = journal(original, target, "COMMIT!!");
     const restarted = makeEnvironment(seed);
     await restarted.recovery.ready;
-    for (const [name, key] of Object.entries(keys)) assert.equal(restarted.data.get(key), target[name], `commit point ${writtenCount}, ${name}`);
+    for (const [name, key] of Object.entries(keys)) {
+      assert.equal(restarted.data.get(key), target[name], `commit point ${writtenCount}, ${name}`);
+    }
     assert.equal(restarted.data.has(journalKey), false);
   }
 });
@@ -157,12 +185,12 @@ test("a failed write to each registry rolls back and verifies all originals", as
   for (const [name, key] of Object.entries(keys)) {
     const seed = Object.fromEntries(Object.entries(keys).map(([storeName, storeKey]) => [storeKey, original[storeName]]));
     const app = makeEnvironment(seed, {
-      failSet: (writeKey, count) => writeKey === key && count === 1
+      failSet: (writeKey, count) => writeKey === key && count === 1,
     });
     await app.recovery.ready;
     await assert.rejects(
       app.recovery.restore(targetList(target), original, () => {}),
-      error => error.code === "RESTORE_ROLLED_BACK",
+      (error) => error.code === "RESTORE_ROLLED_BACK",
       `failed target write for ${name}`
     );
     for (const [storeName, storeKey] of Object.entries(keys)) {
@@ -177,12 +205,12 @@ test("a failed durable commit-decision write rolls back the already written targ
   const target = stores("new");
   const seed = Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]]));
   const app = makeEnvironment(seed, {
-    failSet: (key, count, raw) => key === journalKey && count === 2 && JSON.parse(raw).decision === "COMMIT!!"
+    failSet: (key, count, raw) => key === journalKey && count === 2 && JSON.parse(raw).decision === "COMMIT!!",
   });
   await app.recovery.ready;
   await assert.rejects(
     app.recovery.restore(targetList(target), original, () => {}),
-    error => error.code === "RESTORE_ROLLED_BACK"
+    (error) => error.code === "RESTORE_ROLLED_BACK"
   );
   for (const [name, key] of Object.entries(keys)) assert.equal(app.data.get(key), original[name]);
   assert.equal(app.data.has(journalKey), false);
@@ -191,7 +219,9 @@ test("a failed durable commit-decision write rolls back the already written targ
 test("a cleanup failure is retried from the committed journal before restore returns", async () => {
   const original = stores("old");
   const target = stores("new");
-  const app = makeEnvironment(Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]])), { removeJournalFailures: 1 });
+  const app = makeEnvironment(Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]])), {
+    removeJournalFailures: 1,
+  });
   await app.recovery.ready;
   assert.equal(await app.recovery.restore(targetList(target), original, () => {}), true);
   for (const [name, key] of Object.entries(keys)) assert.equal(app.data.get(key), target[name]);
@@ -202,10 +232,13 @@ test("a failed final readback rolls back and verifies the original values", asyn
   const original = stores("old");
   const target = stores("new");
   const app = makeEnvironment(Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]])), {
-    failGet: { key: keys.attendance, skip: 1, remaining: 1 }
+    failGet: { key: keys.attendance, skip: 1, remaining: 1 },
   });
   await app.recovery.ready;
-  await assert.rejects(app.recovery.restore(targetList(target), original, () => {}), error => error.code === "RESTORE_ROLLED_BACK");
+  await assert.rejects(
+    app.recovery.restore(targetList(target), original, () => {}),
+    (error) => error.code === "RESTORE_ROLLED_BACK"
+  );
   for (const [name, key] of Object.entries(keys)) assert.equal(app.data.get(key), original[name]);
   assert.equal(app.data.has(journalKey), false);
 });
@@ -215,9 +248,9 @@ test("a malformed journal blocks startup without touching any registry", async (
   const seed = Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]]));
   seed[journalKey] = "not-json";
   const app = makeEnvironment(seed);
-  await assert.rejects(app.recovery.ready, error => error.code === "RECOVERY_JOURNAL_INVALID");
+  await assert.rejects(app.recovery.ready, (error) => error.code === "RECOVERY_JOURNAL_INVALID");
   for (const [name, key] of Object.entries(keys)) assert.equal(app.data.get(key), original[name]);
-  assert.throws(() => app.recovery.assertReadable(), error => error.code === "RECOVERY_NOT_READY");
+  assert.throws(() => app.recovery.assertReadable(), (error) => error.code === "RECOVERY_NOT_READY");
 });
 
 test("an existing journal cannot be recovered or written without Web Locks", async () => {
@@ -226,12 +259,12 @@ test("an existing journal cannot be recovered or written without Web Locks", asy
   const seed = Object.fromEntries(Object.entries(keys).map(([name, key]) => [key, original[name]]));
   seed[journalKey] = journal(original, target);
   const app = makeEnvironment(seed, { noLocks: true });
-  await assert.rejects(app.recovery.ready, error => error.code === "RECOVERY_LOCK_UNAVAILABLE");
+  await assert.rejects(app.recovery.ready, (error) => error.code === "RECOVERY_LOCK_UNAVAILABLE");
   for (const [name, key] of Object.entries(keys)) assert.equal(app.data.get(key), original[name]);
 });
 
 test("normal mutations fail closed when Web Locks are unavailable", async () => {
   const app = makeEnvironment({}, { noLocks: true });
   await app.recovery.ready;
-  await assert.rejects(app.recovery.withLock(() => {}), error => error.code === "RECOVERY_LOCK_UNAVAILABLE");
+  await assert.rejects(app.recovery.withLock(() => {}), (error) => error.code === "RECOVERY_LOCK_UNAVAILABLE");
 });

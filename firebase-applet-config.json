@@ -3,6 +3,7 @@
   "appId": "1:930160180652:web:7dd16db3a3633fd7d84e09",
   "apiKey": "AIzaSyCta8sjOaZfZU0vLdLVhbpe6GyKfOp2A4w",
   "authDomain": "positive-index-m4cnq.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-capsavoirmanager-7948d6cc-831f-4a1e-a281-275e01d302e0",
   "storageBucket": "positive-index-m4cnq.firebasestorage.app",
   "messagingSenderId": "930160180652",
   "measurementId": "",

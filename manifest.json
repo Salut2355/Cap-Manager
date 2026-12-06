@@ -1,5 +1,5 @@
-
 {
+  "id": "./",
   "name": "CAP SAVOIR MANAGER",
   "short_name": "CAP SAVOIR",
   "description": "Gestion du centre éducatif CAP SAVOIR",
@@ -9,5 +9,25 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F5F4F0",
-  "theme_color": "#172B46"
+  "theme_color": "#172B46",
+  "icons": [
+    {
+      "src": "./assets/icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

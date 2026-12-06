@@ -8,7 +8,7 @@ const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const source = fs.readFileSync(path.join(root, "service-worker.js"), "utf8");
-const origin = "http://localhost:8080";
+const origin = "http://localhost:3000";
 
 function createWorker({ fetchImpl = async () => new Response("online"), failCacheMatch = false } = {}) {
   const listeners = new Map();
@@ -60,14 +60,17 @@ async function dispatchFetch(worker, request) {
   return responsePromise;
 }
 
-test("service worker precaches the local favicon and recovery module", async () => {
+test("service worker precaches local favicons, fonts, icons, and brand logo without missing files", async () => {
   const worker = createWorker();
   let installPromise;
   worker.listeners.get("install")({ waitUntil(promise) { installPromise = promise; } });
   await installPromise;
   assert.ok(worker.cached.has(`${origin}/favicon.ico`));
   assert.ok(worker.cached.has(`${origin}/favicon.svg`));
-  assert.ok(worker.cached.has(`${origin}/js/storage-recovery.js`));
+  assert.ok(worker.cached.has(`${origin}/manifest.json`));
+  assert.ok(worker.cached.has(`${origin}/assets/fonts/plus-jakarta-sans-latin.woff2`));
+  assert.ok(worker.cached.has(`${origin}/assets/fonts/jetbrains-mono-latin.woff2`));
+  assert.ok(worker.cached.has(`${origin}/assets/icons/pwa-192x192.png`));
 });
 
 test("an uncached static resource while offline resolves to an explicit 503, not a rejected promise", async () => {
@@ -116,17 +119,17 @@ test("cached static assets and app navigation remain available offline", async (
   assert.equal(pageResponse.status, 200);
 });
 
-test("non-static same-origin requests are not intercepted or disguised as offline assets", async () => {
+test("API requests are never intercepted or disguised as offline static assets", async () => {
   const worker = createWorker({ fetchImpl: async () => { throw new TypeError("Failed to fetch API"); } });
-  const promise = dispatchFetch(worker, new Request(`${origin}/api/health`));
+  const promise = dispatchFetch(worker, new Request(`${origin}/api/time`));
   assert.equal(await promise, null);
 });
 
 test("an online HTTP error response is returned unchanged and not cached", async () => {
   const worker = createWorker({ fetchImpl: async () => new Response("server error", { status: 500 }) });
-  const response = await dispatchFetch(worker, new Request(`${origin}/js/app.js`));
+  const response = await dispatchFetch(worker, new Request(`${origin}/assets/app.js`));
   assert.equal(response.status, 500);
-  assert.equal(worker.cached.has(`${origin}/js/app.js`), false);
+  assert.equal(worker.cached.has(`${origin}/assets/app.js`), false);
 });
 
 test("an online missing favicon stays a 404 and is never changed into a fake 200", async () => {

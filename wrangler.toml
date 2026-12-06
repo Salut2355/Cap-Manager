@@ -1,0 +1,9 @@
+name = "cap-savoir-manager"
+pages_build_output_dir = "hosting"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Optionnel : définissez BACKEND_API_URL dans le tableau de bord Cloudflare Pages
+# (Settings > Environment variables) vers l'URL de votre serveur Node/PostgreSQL
+# pour activer la synchronisation cloud multi-utilisateurs (/api/sync, /api/team, /api/audit).
+# Exemple : BACKEND_API_URL = "https://votre-serveur-api.example.com"
