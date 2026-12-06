@@ -12,7 +12,7 @@
     "build:cloudflare": "npm run build:hosting",
     "deploy:hosting": "firebase deploy --only hosting",
     "deploy:cloudflare": "npx wrangler pages deploy hosting --project-name=cap-savoir-manager",
-    "build": "npm run build:client",
+    "build": "npm run build:hosting",
     "lint": "npx tsc --noEmit && node --check tools/prepare-hosting.mjs && node --check service-worker.js",
     "test": "tsx --test tests/*.test.js"
   },
